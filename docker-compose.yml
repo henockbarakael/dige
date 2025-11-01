@@ -1,0 +1,53 @@
+services:
+  app:
+    container_name: esige-v2
+    build:
+      context: .
+      dockerfile: src/main/docker/Dockerfile.jvm
+      args:
+        - CLEANUP=true
+        - MAVEN_BUILD=true
+    image: quarkus/esige-app-v2
+    environment:
+      - QUARKUS_PROFILE=prod
+      # ↓↓↓ Active l'affichage des INFO sur la console Docker
+      - QUARKUS_LOG_LEVEL=INFO
+      - QUARKUS_LOG_CONSOLE_LEVEL=INFO
+      # montes le niveau pour ton code métier (remplace par ton package si besoin)
+      - QUARKUS_LOG_CATEGORY__org_epstesige__LEVEL=DEBUG
+      # garde Hibernate en WARN pour éviter le bruit
+      - QUARKUS_LOG_CATEGORY__org_hibernate__LEVEL=WARN
+      # (optionnel) n’écris pas dans application.log, tout va à la console
+      - QUARKUS_LOG_FILE_ENABLE=false
+      # (optionnel) format clair
+      - QUARKUS_LOG_CONSOLE_FORMAT=%d{HH:mm:ss} %-5p [%c{3.}] %s%e%n
+
+      # - DB_USER=ikm_notes
+      # - DB_PASSWORD=Ikm11078087
+      # - DB_HOST=45.8.132.145
+      # - DB_PORT=3387
+      # - DB_NAME=dige_database
+      - DB_USER=docker_user
+      - DB_PASSWORD=Dige@2025Qsp
+      - DB_HOST=192.168.1.186
+      - DB_PORT=3306
+      - DB_NAME=dige_database
+
+    ports:
+      - "8082:8080"
+    networks:
+      - esige-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/q/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: always
+    volumes:
+      - ./uploads:/deployments/uploads
+
+
+
+networks:
+  esige-network:
+    driver: bridge
